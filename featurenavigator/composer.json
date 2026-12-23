@@ -31,7 +31,10 @@
   },
   "config": {
     "preferred-install": "dist",
-    "prepend-autoloader": false
+    "prepend-autoloader": false,
+    "platform": {
+      "php": "8.1.0"
+    }
   },
   "scripts": {
     "php-cs-fixer": "php-cs-fixer --rules=@PSR1"
