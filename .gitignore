@@ -4,3 +4,4 @@ featurenavigator/vendor
 featurenavigator*.zip
 /.design/
 featurenavigator/.phpunit.result.cache
+featurenavigator/coverage.xml
