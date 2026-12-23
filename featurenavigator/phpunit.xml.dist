@@ -25,6 +25,7 @@
             <file>src/Controller/index.php</file>
             <file>src/Entity/index.php</file>
             <file>src/Form/index.php</file>
+            <file>src/Search/index.php</file>
             <file>controllers/index.php</file>
             <file>controllers/front/index.php</file>
         </exclude>
