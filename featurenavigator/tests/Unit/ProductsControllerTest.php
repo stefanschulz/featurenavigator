@@ -60,6 +60,18 @@ class ProductsControllerTest extends TestCase
         $this->assertSame([['feature-navigator-list']], TestState::callsTo('redirect'));
     }
 
+    public function testMissingSourceConfigurationRedirectsInsteadOfFailing(): void
+    {
+        unset(TestState::$config[SourceOptions::CONFIG]);
+        TestState::$db = $this->createMock(Db::class);
+        TestState::$db->method('executeS')->willReturn([]);
+        TestState::$request['feature'] = 'Cotton';
+
+        (new FeatureNavigatorProductsModuleFrontController())->initContent();
+
+        $this->assertSame([['feature-navigator-list']], TestState::callsTo('redirect'));
+    }
+
     public function testSearchQueryEscapesTheRequestedValue(): void
     {
         TestState::$request['feature'] = "O'Neil";

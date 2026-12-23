@@ -61,7 +61,7 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
         parent::initContent();
 
         $this->heading = Configuration::get(HeadingOptions::CONFIG, $this->context->language->id);
-        $this->feature = Configuration::get(SourceOptions::CONFIG, $this->context->language->id);
+        $this->feature = Configuration::get(SourceOptions::CONFIG) ?: SourceOptions::getDefault();
         $featureValue = $this->validate(Tools::getValue('feature', ''));
 
         if (!$featureValue) {
