@@ -42,6 +42,10 @@ jobs:
           for f in featurenavigator.php logo.png vendor/autoload.php controllers/front/list.php controllers/front/products.php config/services.yml; do
             grep -qx "featurenavigator/$f" <<< "$list" || { echo "missing: $f"; exit 1; }
           done
+          # PrestaShop convention: every module folder guards against directory listing
+          for d in $(grep '/$' <<< "$list" | grep -v '^featurenavigator/vendor/'); do
+            grep -qx "${d}index.php" <<< "$list" || { echo "missing: ${d}index.php"; exit 1; }
+          done
           if grep -E '^featurenavigator/(tests/.+|phpunit\.xml|\.phpunit|\.php-cs-fixer|coverage\.xml|vendor/phpunit/|vendor/bin/.+)' <<< "$list"; then
             echo "development files in package"; exit 1
           fi
