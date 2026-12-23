@@ -20,8 +20,16 @@ class ProductSearchContext {
 }
 
 class ProductSearchQuery {
-    public function getSearchString(): string { return ''; }
-    public function getSearchTag(): string { return ''; }
+    private string $queryType = '';
+    private string $searchString = '';
+    private string $searchTag = '';
+
+    public function setQueryType(string $queryType): void { $this->queryType = $queryType; }
+    public function getQueryType(): string { return $this->queryType; }
+    public function setSearchString(string $searchString): void { $this->searchString = $searchString; }
+    public function getSearchString(): string { return $this->searchString; }
+    public function setSearchTag(string $searchTag): void { $this->searchTag = $searchTag; }
+    public function getSearchTag(): string { return $this->searchTag; }
     public function getResultsPerPage(): int { return 0; }
     public function getPage(): int { return 1; }
 }

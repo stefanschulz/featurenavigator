@@ -13,10 +13,22 @@ define('_DB_PREFIX_', 'ps_');
 
 require_once __DIR__ . '/Mocks/PrestaShopMock.php';
 require_once __DIR__ . '/Mocks/DataConfigurationMock.php';
+require_once __DIR__ . '/Mocks/SymfonyStubs.php';
+require_once __DIR__ . '/Mocks/CoreStubs.php';
 
 // Mock Shop class if it doesn't exist or is not fully loaded.
 if (!class_exists('Shop')) {
     class Shop {
+        public const CONTEXT_ALL = 4;
+
+        public static function isFeatureActive(): bool {
+            return TestState::$multiShop;
+        }
+
+        public static function setContext(int $context): void {
+            TestState::record('setContext', $context);
+        }
+
         public static function addSqlRestrictionOnLang(string $lang) {
             return " AND id_lang = " . intval($lang);
         }
@@ -29,6 +41,10 @@ if (!class_exists('Shop')) {
 
 if (!class_exists('Db')) {
     class Db {
+        public static function getInstance(bool $slave = false): Db {
+            return TestState::$db ?? new Db();
+        }
+
         public function executeS(string $sql, bool $multiline = false, bool $cache = false): array {
             return [];
         }

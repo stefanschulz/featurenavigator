@@ -13,6 +13,22 @@
             <directory>tests/Integration</directory>
         </testsuite>
     </testsuites>
+    <coverage>
+        <include>
+            <directory suffix=".php">src</directory>
+            <directory suffix=".php">controllers</directory>
+            <file>featurenavigator.php</file>
+        </include>
+        <exclude>
+            <!-- Directory-listing-prevention stubs, no logic to cover -->
+            <file>src/index.php</file>
+            <file>src/Controller/index.php</file>
+            <file>src/Entity/index.php</file>
+            <file>src/Form/index.php</file>
+            <file>controllers/index.php</file>
+            <file>controllers/front/index.php</file>
+        </exclude>
+    </coverage>
     <php>
         <env name="PS_ROOT_DIR" value="../.."/>
     </php>
