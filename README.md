@@ -20,11 +20,13 @@ A Phing build-file is provided for creating an installable module package.
 
 ## Releasing
 
-1. Set the new version in `featurenavigator/featurenavigator.php` and `build.xml`, then commit.
-2. Tag that commit with the same version number (e.g. `1.2.0`) and push the tag.
+1. Add a section for the new version to `CHANGELOG.md`, starting with one or two sentences for users.
+2. Set the new version in `featurenavigator/featurenavigator.php` and `build.xml`, then commit.
+3. Tag that commit with the same version number (e.g. `1.2.0`) and push the tag.
 
 The `Release` workflow runs the tests, builds the installable ZIP and attaches it to a GitHub release.
-It fails if the tag and the two version numbers differ.
+The changelog section becomes the release description.
+It fails if the tag and the two version numbers differ, or if the changelog section or its summary is missing.
 
 ## Reporting issues and suggestions
 
