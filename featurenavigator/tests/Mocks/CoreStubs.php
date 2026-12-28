@@ -135,6 +135,11 @@ class Tools
         return preg_replace('/[\s\/\-]+/', '-', $value);
     }
 
+    public static function clearSmartyCache(): void
+    {
+        TestState::record('clearSmartyCache');
+    }
+
     public static function getValue(string $key, $default = false)
     {
         return TestState::$request[$key] ?? $default;

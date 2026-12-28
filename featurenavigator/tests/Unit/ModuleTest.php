@@ -87,4 +87,13 @@ class ModuleTest extends TestCase
 
         $this->assertSame([['displayBackOfficeHeader']], TestState::callsTo('unregisterHook'));
     }
+
+    public function testUpgradeDiscardsTheCompiledTemplatesOfTheOldVersion(): void
+    {
+        require_once __DIR__ . '/../../upgrade/upgrade-1.2.0.php';
+
+        upgrade_module_1_2_0(new FeatureNavigator());
+
+        $this->assertCount(1, TestState::callsTo('clearSmartyCache'));
+    }
 }

@@ -19,6 +19,7 @@ Only employees allowed to configure the module can change its settings.
 - Before the first save, the configuration page asks to choose a feature instead of showing the first one.
 - The documentation names the required PHP version, which products are shown and the new address form.
 - Removed unused code and leftover placeholder text from the templates.
+- Updating clears the compiled templates, so links work at once in shops that never recompile them.
 
 ### Fixed
 - A theme can override the templates of the product page, as it already could for the list.

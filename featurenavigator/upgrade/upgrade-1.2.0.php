@@ -27,8 +27,13 @@ if (!defined('_PS_VERSION_')) {
 /**
  * The configuration page loads form.js itself now, existing installations keep the hook
  * until it is unregistered.
+ *
+ * Shops which never recompile templates would go on using the compiled ones of the former
+ * version, whose links no longer work.
  */
 function upgrade_module_1_2_0(Module $module): bool
 {
+    Tools::clearSmartyCache();
+
     return (bool) $module->unregisterHook('displayBackOfficeHeader');
 }
