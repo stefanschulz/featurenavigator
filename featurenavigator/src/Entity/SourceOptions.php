@@ -75,6 +75,7 @@ final class SourceOptions
         $dbPrefix = _DB_PREFIX_;
         $query = str_replace('§topic', 'fvl.value', $query);
         $sqlRestrictionOnLang = \Shop::addSqlRestrictionOnLang('pl');
+        $accessRestriction = self::getAccessRestriction('product_shop.id_product');
 
         return <<<EOT
         SELECT MIN(fvl.id_feature_value) AS id_value, fvl.value AS topic
@@ -91,8 +92,32 @@ final class SourceOptions
             AND product_shop.indexed = 1
             AND fp.id_feature = '$feature'
             AND $query
+            {$accessRestriction}
           GROUP BY fvl.value
           ORDER BY fvl.value $order;
+        EOT;
+    }
+
+    /**
+     * Restriction to products in at least one category the visitor's customer groups may see,
+     * as the shop's own listings do.
+     */
+    private static function getAccessRestriction(string $productColumn): string
+    {
+        if (!\Group::isFeatureActive()) {
+            return '';
+        }
+        $groups = array_map('intval', \FrontController::getCurrentCustomerGroups())
+            ?: [(int) \Configuration::get('PS_UNIDENTIFIED_GROUP')];
+        $idGroups = implode(',', $groups);
+        $dbPrefix = _DB_PREFIX_;
+
+        return <<<EOT
+        AND EXISTS (
+              SELECT 1 FROM `{$dbPrefix}category_product` cp
+                JOIN `{$dbPrefix}category_group` cg ON cg.id_category = cp.id_category
+                WHERE cp.id_product = {$productColumn} AND cg.id_group IN ({$idGroups})
+            )
         EOT;
     }
 
@@ -117,6 +142,7 @@ final class SourceOptions
         $sqlRestrictionOnLang = \Shop::addSqlRestrictionOnLang('pl');
         $sqlAssociation = \Shop::addSqlAssociation('product', 'p');
         $limitation = $limit > 0 ? 'LIMIT ' . ($offset ? $offset . ', ' : '') . $limit : '';
+        $accessRestriction = self::getAccessRestriction('p.id_product');
 
         return <<<EOT
         SELECT $selector
@@ -133,6 +159,7 @@ final class SourceOptions
             AND product_shop.indexed = 1
             AND fp.id_feature = '$feature'
             AND fvl.value LIKE '%$featureValue%'
+            {$accessRestriction}
           ORDER BY pl.name ASC
           $limitation;
         EOT;

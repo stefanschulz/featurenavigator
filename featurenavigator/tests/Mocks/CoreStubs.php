@@ -22,6 +22,8 @@ class TestState
     public static array $calls = [];
     public static ?Db $db = null;
     public static bool $multiShop = false;
+    public static bool $groupsActive = false;
+    public static array $customerGroups = [];
     public static ?object $context = null;
 
     public static function reset(): void
@@ -29,6 +31,8 @@ class TestState
         self::$config = self::$request = self::$services = self::$calls = [];
         self::$db = null;
         self::$context = null;
+        self::$groupsActive = false;
+        self::$customerGroups = [];
         self::$multiShop = false;
     }
 
@@ -204,7 +208,23 @@ class Module
     }
 }
 
-class ModuleFrontController
+class Group
+{
+    public static function isFeatureActive(): bool
+    {
+        return TestState::$groupsActive;
+    }
+}
+
+class FrontController
+{
+    public static function getCurrentCustomerGroups(): array
+    {
+        return TestState::$customerGroups;
+    }
+}
+
+class ModuleFrontController extends FrontController
 {
     public $module;
     public $context;
