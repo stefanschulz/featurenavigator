@@ -58,7 +58,6 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
                 'letter' => SourceOptions::adjustValue($letter),
                 'entries' => $entries,
                 'source' => $source,
-                'direction' => $direction->getLabel(),
             ]
         );
         $this->setTemplate('module:featurenavigator/views/templates/front/list.tpl');

@@ -35,9 +35,7 @@
             {include file="module:featurenavigator/views/templates/front/_partials/products_top.tpl" heading=$heading listing=$listing}
         {/block}
         {hook h="displayContentWrapperTop"}
-        {block name="content"}
-            <p>The content section.</p>
-        {/block}
+        {block name="content"}{/block}
         {hook h="displayContentWrapperBottom"}
     </div>
 {/block}

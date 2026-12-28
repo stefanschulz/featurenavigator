@@ -18,6 +18,7 @@ Only employees allowed to configure the module can change its settings.
 - Pages have a browser title with heading and value or letter; the breadcrumb leads to the list.
 - Before the first save, the configuration page asks to choose a feature instead of showing the first one.
 - The documentation names the required PHP version, which products are shown and the new address form.
+- Removed unused code and leftover placeholder text from the templates.
 
 ### Fixed
 - A theme can override the templates of the product page, as it already could for the list.

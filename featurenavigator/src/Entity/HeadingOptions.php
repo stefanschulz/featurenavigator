@@ -31,7 +31,6 @@ final class HeadingOptions
     const CONFIG = 'FEATURE_NAVIGATOR_HEADING';
     const FIELD = 'heading';
     const FIELD_LABEL = 'Heading';
-    const FIELD_PLACEHOLDER = 'Please, define a page heading';
 
     /**
      * Heading shown to visitors: the one of their language, else the one of the default

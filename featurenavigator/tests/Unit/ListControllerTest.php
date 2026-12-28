@@ -25,7 +25,6 @@ class ListControllerTest extends TestCase
         $assigned = $controller->context->smarty->assigned;
         $this->assertSame('Materials', $assigned['heading']);
         $this->assertSame('c', $assigned['letter']);
-        $this->assertSame('Ascending', $assigned['direction']);
         $this->assertSame(
             [['topic' => 'Cotton + silk', 'url' => '/shop/en/feature-navigator-list-products/4-cotton-silk']],
             $assigned['entries']

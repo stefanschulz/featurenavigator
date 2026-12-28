@@ -34,9 +34,7 @@
         {block name="heading"}
             {include file="module:featurenavigator/views/templates/front/_partials/features_top.tpl" heading=$heading letter=$letter}
         {/block}
-        {block name="content"}
-            <p>Hello world! This is HTML5 Boilerplate.</p>
-        {/block}
+        {block name="content"}{/block}
     </div>
 {/block}
 

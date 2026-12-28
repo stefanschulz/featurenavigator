@@ -68,7 +68,7 @@ This module is released under the [Apache License 2.0][Apache-2.0]
 You can run the test suite locally with:
 
 ```bash
-composer install          # installs dev dependencies (PHPUnit, testing-framework)
+composer install          # installs dev dependencies (PHPUnit)
 vendor/bin/phpunit       # runs both unit and integration suites
 ```
 

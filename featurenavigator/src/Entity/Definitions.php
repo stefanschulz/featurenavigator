@@ -29,7 +29,5 @@ if (!defined('_PS_VERSION_')) {
 class Definitions
 {
     const MODULE_NAME = 'featurenavigator';
-    /** Translation calls spell this out, PrestaShop does not collect constants. */
-    const TRANS_ADMIN = 'Modules.Featurenavigator.Admin';
     const ERROR_MISSING_REQUIRED_FIELDS = 'Required fields must be given.';
 }

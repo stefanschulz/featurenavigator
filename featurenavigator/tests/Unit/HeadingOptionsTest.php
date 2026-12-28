@@ -17,7 +17,6 @@ class HeadingOptionsTest extends TestCase
         $this->assertEquals('FEATURE_NAVIGATOR_HEADING', HeadingOptions::CONFIG);
         $this->assertEquals('heading', HeadingOptions::FIELD);
         $this->assertEquals('Heading', HeadingOptions::FIELD_LABEL);
-        $this->assertEquals('Please, define a page heading', HeadingOptions::FIELD_PLACEHOLDER);
     }
 
     /**
