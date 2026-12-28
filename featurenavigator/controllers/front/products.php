@@ -122,7 +122,7 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
     public function getTemplateFile($template, $params = [], $locale = null)
     {
         if (str_starts_with($template, 'module:')) {
-            return str_replace('module:', _PS_ROOT_DIR_ . _MODULE_DIR_, $template) . '.tpl';
+            return str_replace('module:', _PS_MODULE_DIR_, $template) . '.tpl';
         }
 
         return parent::getTemplateFile($template, $params, $locale);

@@ -173,7 +173,7 @@ class ProductsControllerTest extends TestCase
     {
         $controller = new FeatureNavigatorProductsModuleFrontController();
 
-        $this->assertSame('/shop/modules/featurenavigator/x.tpl', $controller->getTemplateFile('module:featurenavigator/x'));
+        $this->assertSame('/srv/shop/modules/featurenavigator/x.tpl', $controller->getTemplateFile('module:featurenavigator/x'));
         $this->assertSame('parent:catalog/listing', $controller->getTemplateFile('catalog/listing'));
     }
 

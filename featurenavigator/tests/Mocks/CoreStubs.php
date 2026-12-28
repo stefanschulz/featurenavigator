@@ -6,8 +6,10 @@
 declare(strict_types=1);
 
 define('_PS_USE_SQL_SLAVE_', false);
-define('_PS_ROOT_DIR_', '/shop');
-define('_MODULE_DIR_', '/modules/');
+// a shop below /shop/: the web path of the modules differs from the file path
+define('_PS_ROOT_DIR_', '/srv/shop');
+define('_MODULE_DIR_', '/shop/modules/');
+define('_PS_MODULE_DIR_', '/srv/shop/modules/');
 
 function pSQL(string $string): string
 {
