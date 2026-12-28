@@ -40,7 +40,7 @@ class ListControllerTest extends TestCase
 
         $controller->initContent();
 
-        $this->assertSame('Heading not translated', $controller->context->smarty->assigned['heading']);
+        $this->assertSame('Product overview', $controller->context->smarty->assigned['heading']);
         $this->assertSame([], $controller->context->smarty->assigned['entries']);
     }
 

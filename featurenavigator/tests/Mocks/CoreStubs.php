@@ -103,7 +103,10 @@ class Configuration
 {
     public static function get(string $key, ?int $idLang = null)
     {
-        return TestState::$config[$key] ?? false;
+        $value = TestState::$config[$key] ?? false;
+
+        // texts per language are stored as [language ID => text]
+        return is_array($value) && $idLang !== null ? ($value[$idLang] ?? false) : $value;
     }
 
     public static function updateValue(string $key, $value): bool

@@ -20,7 +20,6 @@
  */
 declare(strict_types=1);
 
-use PrestaShop\Module\FeatureNavigator\Entity\Definitions;
 use PrestaShop\Module\FeatureNavigator\Entity\DirectionOption;
 use PrestaShop\Module\FeatureNavigator\Entity\DirectionOptions;
 use PrestaShop\Module\FeatureNavigator\Entity\FrontLinks;
@@ -48,14 +47,14 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
     {
         parent::initContent();
         $letter = Tools::getValue('letter', 'a');
-        $heading = Configuration::get(HeadingOptions::CONFIG, $this->context->language->id);
+        $heading = HeadingOptions::getHeading((int) $this->context->language->id, $this->getTranslator());
         $source = Configuration::get(SourceOptions::CONFIG) ?: SourceOptions::getDefault();
         $direction = DirectionOptions::getOrDefault(Configuration::get(DirectionOptions::CONFIG));
         $entries = $this->getEntriesFilteredBy($letter, $source, $direction);
         $this->context->smarty->assign(
             [
                 'letterLinks' => FrontLinks::letters(),
-                'heading' => $this->ensureHeading($heading),
+                'heading' => $heading,
                 'letter' => SourceOptions::adjustValue($letter),
                 'entries' => $entries,
                 'source' => $source,
@@ -113,10 +112,5 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
                 'version' => 'release-2024-07',
             ]
         );
-    }
-
-    private function ensureHeading(false|string $heading): string
-    {
-        return $heading ?: $this->getTranslator()->trans('Heading not translated', [], Definitions::TRANS_ADMIN);
     }
 }

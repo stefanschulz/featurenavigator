@@ -45,7 +45,6 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
 {
     public $module;
     private string $feature;
-    private string|false $heading;
     /** Text of the requested feature value in the current language. */
     private string $featureValue = '';
 
@@ -85,11 +84,10 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
     {
         parent::initContent();
 
-        $this->heading = Configuration::get(HeadingOptions::CONFIG, $this->context->language->id);
         $this->context->smarty->assign(
             [
                 'letterLinks' => FrontLinks::letters(),
-                'heading' => $this->ensureHeading($this->heading),
+                'heading' => $this->getHeading(),
                 'feature' => $this->feature,
                 'featureValue' => $this->featureValue,
             ]
@@ -130,7 +128,7 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
 
     public function getListingLabel(): bool|string
     {
-        return $this->ensureHeading($this->heading);
+        return $this->getHeading();
     }
 
     protected function getProductSearchQuery(): ProductSearchQuery
@@ -170,9 +168,9 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
         return pSQL($featureValue);
     }
 
-    private function ensureHeading(false|string $heading): string
+    private function getHeading(): string
     {
-        return $heading ?: $this->getTranslator()->trans('Heading not translated', [], Definitions::TRANS_ADMIN);
+        return HeadingOptions::getHeading((int) $this->context->language->id, $this->getTranslator());
     }
 
     public function getBreadcrumbLinks(): array
@@ -180,7 +178,7 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
         $breadcrumb = parent::getBreadcrumbLinks();
 
         $breadcrumb['links'][] = [
-            'title' => Configuration::get(HeadingOptions::CONFIG, $this->context->language->id),
+            'title' => $this->getHeading(),
             'url' => $this->context->link->getModuleLink('featurenavigator', 'products'),
         ];
 

@@ -32,4 +32,17 @@ final class HeadingOptions
     const FIELD = 'heading';
     const FIELD_LABEL = 'Heading';
     const FIELD_PLACEHOLDER = 'Please, define a page heading';
+
+    /**
+     * Heading shown to visitors: the one of their language, else the one of the default
+     * language, else a neutral text.
+     *
+     * @param object $translator the front office translator
+     */
+    public static function getHeading(int $idLang, object $translator): string
+    {
+        return (string) (\Configuration::get(self::CONFIG, $idLang)
+            ?: \Configuration::get(self::CONFIG, (int) \Configuration::get('PS_LANG_DEFAULT'))
+            ?: $translator->trans('Product overview', [], 'Modules.Featurenavigator.Front'));
+    }
 }
