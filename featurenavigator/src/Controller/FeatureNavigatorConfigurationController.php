@@ -53,13 +53,16 @@ class FeatureNavigatorConfigurationController extends FrameworkBundleAdminContro
                 return $this->redirectToRoute('feature_navigator_configuration');
             }
             $this->flashErrors(array_map(function (string $message) {
-                return $this->trans($message, Definitions::TRANS_ADMIN);
+                // PrestaShop only offers literal texts and domains for translation
+                return $message === Definitions::ERROR_MISSING_REQUIRED_FIELDS
+                    ? $this->trans('Required fields must be given.', 'Modules.Featurenavigator.Admin')
+                    : $message;
             }, $errors));
         }
 
         return $this->render('@Modules/featurenavigator/views/templates/admin/form.html.twig', [
             'configurationForm' => $form->createView(),
-            'layoutTitle' => $this->trans('Feature Navigator Configuration', Definitions::TRANS_ADMIN),
+            'layoutTitle' => $this->trans('Feature Navigator Configuration', 'Modules.Featurenavigator.Admin'),
         ]);
     }
 }

@@ -26,7 +26,6 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
-use PrestaShop\Module\FeatureNavigator\Entity\Definitions;
 use PrestaShop\Module\FeatureNavigator\Entity\DirectionOption;
 use PrestaShop\Module\FeatureNavigator\Entity\DirectionOptions;
 use PrestaShop\Module\FeatureNavigator\Entity\HeadingOptions;
@@ -61,7 +60,7 @@ class FeatureNavigatorConfigurationFormType extends TranslatorAwareType
         $featureChoices = $this->featureChoiceProvider->getChoices();
         $builder
             ->add(HeadingOptions::FIELD, TranslatableType::class, [
-                'label' => $this->trans(HeadingOptions::FIELD_LABEL, Definitions::TRANS_ADMIN),
+                'label' => $this->trans('Heading', 'Modules.Featurenavigator.Admin'),
                 'constraints' => [
                     new DefaultLanguage(),
                 ],
@@ -87,18 +86,21 @@ class FeatureNavigatorConfigurationFormType extends TranslatorAwareType
                 ],
             ])
             ->add(SourceOptions::FIELD, ChoiceType::class, [
-                'label' => $this->trans(SourceOptions::FIELD_LABEL, Definitions::TRANS_ADMIN),
+                'label' => $this->trans('Feature', 'Modules.Featurenavigator.Admin'),
                 'multiple' => false,
                 'choices' => $featureChoices,
                 // shown until a feature is stored, otherwise the first one would look selected
-                'placeholder' => $this->trans('Please choose', Definitions::TRANS_ADMIN),
+                'placeholder' => $this->trans('Please choose', 'Modules.Featurenavigator.Admin'),
             ])
             ->add(DirectionOptions::FIELD, ChoiceType::class, [
-                'label' => $this->trans(DirectionOptions::FIELD_LABEL, Definitions::TRANS_ADMIN),
+                'label' => $this->trans('Direction', 'Modules.Featurenavigator.Admin'),
                 'multiple' => false,
                 'choices' => DirectionOptions::getOptions(),
                 'choice_label' => function (DirectionOption $option): string {
-                    return $this->trans($option->getLabel(), Definitions::TRANS_ADMIN);
+                    // PrestaShop only offers literal texts and domains for translation
+                    return $option->getValue() === DirectionOptions::descending()->getValue()
+                        ? $this->trans('Descending', 'Modules.Featurenavigator.Admin')
+                        : $this->trans('Ascending', 'Modules.Featurenavigator.Admin');
                 },
                 'choice_value' => 'value',
                 'expanded' => true,

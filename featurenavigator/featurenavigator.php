@@ -53,10 +53,10 @@ class FeatureNavigator extends Module
         $this->bootstrap = true;
         parent::__construct();
 
-        $this->displayName = $this->trans('Feature Navigator', [], Definitions::TRANS_ADMIN);
-        $this->description = $this->trans('Navigate based on a feature.', [], Definitions::TRANS_ADMIN);
+        $this->displayName = $this->trans('Feature Navigator', [], 'Modules.Featurenavigator.Admin');
+        $this->description = $this->trans('Navigate based on a feature.', [], 'Modules.Featurenavigator.Admin');
 
-        $this->confirmUninstall = $this->trans('Are you sure you want to uninstall?', [], Definitions::TRANS_ADMIN);
+        $this->confirmUninstall = $this->trans('Are you sure you want to uninstall?', [], 'Modules.Featurenavigator.Admin');
     }
 
     public function install(): bool
