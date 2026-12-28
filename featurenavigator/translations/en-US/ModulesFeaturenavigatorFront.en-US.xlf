@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Intentionally empty. PrestaShop 8 needs a file per language to apply texts entered in the
+  back office editor.
+-->
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="featurenavigator" source-language="en" target-language="en-US" datatype="plaintext">
+    <body></body>
+  </file>
+</xliff>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="featurenavigator" source-language="en" target-language="de-DE" datatype="plaintext">
+    <body>
+      <trans-unit id="b7a36771466bf87e0707c5a907e7cc4d">
+        <source>Listing for %letter%</source>
+        <target>Übersicht für %letter%</target>
+      </trans-unit>
+      <trans-unit id="435cd1d5c779a8bc9f3e065303373a5e">
+        <source>Listing for %value%</source>
+        <target>Übersicht für %value%</target>
+      </trans-unit>
+      <trans-unit id="1c892c0456a3309818ceaf0cb4672c86">
+        <source>No articles found starting with non-alphabetic letters.</source>
+        <target>Keine Einträge gefunden, die nicht mit einem Buchstaben beginnen.</target>
+      </trans-unit>
+      <trans-unit id="a6192c56e03c52b8cdac29bc11b1351b">
+        <source>No articles found at %letter%.</source>
+        <target>Keine Einträge unter %letter% gefunden.</target>
+      </trans-unit>
+      <trans-unit id="b977e6da3af1999a907be0c0769eeded">
+        <source>No product filter given.</source>
+        <target>Kein Produktfilter angegeben.</target>
+      </trans-unit>
+      <trans-unit id="217e4736dde7822a54389a99f1444029">
+        <source>No articles found for %value%.</source>
+        <target>Keine Artikel für %value% gefunden.</target>
+      </trans-unit>
+      <trans-unit id="4b983fff716674f120176e09551dd445">
+        <source>Product overview</source>
+        <target>Produktübersicht</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

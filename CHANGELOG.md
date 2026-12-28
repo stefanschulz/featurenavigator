@@ -2,13 +2,16 @@
 
 ## [1.2.0]
 
-Browsing by feature now keeps the visitor's language and shows exactly the matching products they are allowed to see.
+Browsing by feature now keeps the visitor's language, has German texts and shows exactly the matching products they are allowed to see.
 Only employees allowed to configure the module can change its settings.
 
 ### Security
 - The configuration page requires the module's "Configure" permission.
 - Products and values from categories closed to the visitor's customer groups are no longer shown.
 - Feature values are escaped in the headings and messages of the product page.
+
+### Added
+- German translation of the shop texts.
 
 ### Changed
 - Product pages use addresses of the form `featurenavigator/products/<ID>-<name>`; former addresses are redirected.
