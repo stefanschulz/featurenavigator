@@ -44,6 +44,16 @@ class ListControllerTest extends TestCase
         $this->assertSame([], $controller->context->smarty->assigned['entries']);
     }
 
+    public function testLetterThatIsNoStringFallsBackToA(): void
+    {
+        TestState::$request['letter'] = ['b'];
+        $controller = new FeatureNavigatorListModuleFrontController();
+
+        $controller->initContent();
+
+        $this->assertSame('a', $controller->context->smarty->assigned['letter']);
+    }
+
     public function testRegistersTheStylesheet(): void
     {
         $controller = new FeatureNavigatorListModuleFrontController();

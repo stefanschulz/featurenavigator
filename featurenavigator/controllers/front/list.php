@@ -47,6 +47,10 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
     {
         parent::initContent();
         $letter = Tools::getValue('letter', 'a');
+        // "letter[]=a" arrives as an array
+        if (!is_string($letter)) {
+            $letter = 'a';
+        }
         $heading = HeadingOptions::getHeading((int) $this->context->language->id, $this->getTranslator());
         $source = Configuration::get(SourceOptions::CONFIG) ?: SourceOptions::getDefault();
         $direction = DirectionOptions::getOrDefault(Configuration::get(DirectionOptions::CONFIG));
