@@ -99,14 +99,12 @@ class FeatureNavigator extends Module
 
     private function installHooks(): bool
     {
-        return $this->registerHook('moduleRoutes')
-            && $this->registerHook('displayBackOfficeHeader');
+        return $this->registerHook('moduleRoutes');
     }
 
     private function uninstallHooks(): bool
     {
-        return $this->unregisterHook('moduleRoutes')
-            && $this->unregisterHook('displayBackOfficeHeader');
+        return $this->unregisterHook('moduleRoutes');
     }
 
     public function isUsingNewTranslationSystem(): bool
@@ -173,15 +171,5 @@ class FeatureNavigator extends Module
                 ],
             ],
         ];
-    }
-
-    /**
-     * Function hooked for enhancing the back office form.
-     *
-     * @noinspection PhpUnused
-     */
-    public function hookDisplayBackOfficeHeader()
-    {
-        $this->context->controller->addJS($this->getPathUri() . 'views/js/form.js');
     }
 }

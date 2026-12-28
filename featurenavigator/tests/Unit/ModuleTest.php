@@ -20,7 +20,7 @@ class ModuleTest extends TestCase
         $this->assertSame(SourceOptions::getDefault(), TestState::$config[SourceOptions::CONFIG]);
         $this->assertSame('ascending', TestState::$config[DirectionOptions::CONFIG]);
         $this->assertSame([], TestState::$config[HeadingOptions::CONFIG]);
-        $this->assertSame([['moduleRoutes'], ['displayBackOfficeHeader']], TestState::callsTo('registerHook'));
+        $this->assertSame([['moduleRoutes']], TestState::callsTo('registerHook'));
         $this->assertSame([], TestState::callsTo('setContext'));
     }
 
@@ -41,7 +41,7 @@ class ModuleTest extends TestCase
         $this->assertTrue($module->uninstall());
 
         $this->assertSame([], TestState::$config);
-        $this->assertSame([['moduleRoutes'], ['displayBackOfficeHeader']], TestState::callsTo('unregisterHook'));
+        $this->assertSame([['moduleRoutes']], TestState::callsTo('unregisterHook'));
     }
 
     public function testConfigurationPageRedirectsToTheSymfonyRoute(): void
@@ -71,10 +71,20 @@ class ModuleTest extends TestCase
         $this->assertSame(['list', 'list', 'products'], array_values(array_column($routes, 'controller')));
     }
 
-    public function testBackOfficeHeaderAddsTheFormScript(): void
+    public function testOnlyTheConfigurationPageLoadsTheFormScript(): void
     {
-        (new FeatureNavigator())->hookDisplayBackOfficeHeader();
+        $template = file_get_contents(__DIR__ . '/../../views/templates/admin/form.html.twig');
 
-        $this->assertSame([['/modules/featurenavigator/views/js/form.js']], TestState::callsTo('addJS'));
+        $this->assertStringContainsString("asset('../modules/featurenavigator/views/js/form.js')", $template);
+        $this->assertFalse(method_exists(FeatureNavigator::class, 'hookDisplayBackOfficeHeader'));
+    }
+
+    public function testUpgradeRemovesTheBackOfficeHeaderHook(): void
+    {
+        require_once __DIR__ . '/../../upgrade/upgrade-1.2.0.php';
+
+        $this->assertTrue(upgrade_module_1_2_0(new FeatureNavigator()));
+
+        $this->assertSame([['displayBackOfficeHeader']], TestState::callsTo('unregisterHook'));
     }
 }

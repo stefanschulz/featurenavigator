@@ -21,3 +21,8 @@
     </div>
     {{ form_end(configurationForm) }}
 {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('../modules/featurenavigator/views/js/form.js') }}"></script>
+{% endblock %}
