@@ -1,5 +1,10 @@
 # Feature Navigator – Testing Plan
 
+> **Outdated, kept for reference only.** This plan does not describe the existing test setup: there is no
+> `prestashop/testing-framework` dependency. The tests run without a PrestaShop installation on stubs from
+> `featurenavigator/tests/Mocks`, see `featurenavigator/tests/bootstrap.php`; run them with `vendor/bin/phpunit`
+> inside `featurenavigator/`.
+
 ## Overview
 This document describes the complete testing infrastructure that has been added to the **Feature Navigator** PrestaShop module. It follows the conventions used by the PrestaShop community and provides everything needed to run unit and integration tests locally or in CI.
 

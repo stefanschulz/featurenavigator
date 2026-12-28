@@ -6,7 +6,7 @@ Module allowing for feature-based, alphabetical navigation of products in a stor
 
 ## Compatability
 
-Requires Prestashop 8.0 or later.
+Requires PrestaShop 8.0 or later (up to 9.x) and PHP 8.1 or later.
 
 ## Usage and Installation
 
