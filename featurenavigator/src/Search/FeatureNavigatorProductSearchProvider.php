@@ -61,8 +61,9 @@ class FeatureNavigatorProductSearchProvider implements ProductSearchProviderInte
      */
     private function getProducts(ProductSearchContext $context, ProductSearchQuery $query): array
     {
+        // one row per product, even if several feature rows match
         $selector = [
-            'p.*',
+            'DISTINCT p.*',
             'product_shop.*',
             'pl.`description`',
             'pl.`description_short`',
@@ -96,7 +97,7 @@ class FeatureNavigatorProductSearchProvider implements ProductSearchProviderInte
             $query->getSearchTag(),
             $context->getIdLang(),
             $context->getIdShop(),
-            'COUNT(p.id_product)'
+            'COUNT(DISTINCT p.id_product)'
         );
         if (empty($sql)) {
             return 0;

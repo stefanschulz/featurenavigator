@@ -23,7 +23,10 @@ class FeatureNavigatorProductSearchProviderTest extends TestCase
                 $this->callback(function ($sql) use ($searchString, $searchTag, $lang, $shop, $resultsPerPage, $page) {
                     // Verify the SQL contains expected parts. 
                     // This is a bit complex because SourceOptions::getProductSql is called internally.
-                    return str_contains($sql, "LIKE '%$searchString%'");
+                    return str_contains($sql, "fvl.value = '$searchString'")
+                        && !str_contains($sql, 'LIKE')
+                        && str_contains($sql, 'SELECT DISTINCT p.*,')
+                        && str_contains($sql, 'ORDER BY pl.name ASC, p.id_product ASC');
                 }),
                 true,
                 false
@@ -35,7 +38,8 @@ class FeatureNavigatorProductSearchProviderTest extends TestCase
             ->method('getValue')
             ->with(
                 $this->callback(function ($sql) use ($searchString, $searchTag, $lang, $shop) {
-                    return str_contains($sql, "COUNT(p.id_product)");
+                    return str_contains($sql, "COUNT(DISTINCT p.id_product)")
+                        && str_contains($sql, "fvl.value = '$searchString'");
                 }),
                 true,
                 false

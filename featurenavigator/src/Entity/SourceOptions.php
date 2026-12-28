@@ -158,9 +158,9 @@ final class SourceOptions
             AND product_shop.visibility IN ("both", "search")
             AND product_shop.indexed = 1
             AND fp.id_feature = '$feature'
-            AND fvl.value LIKE '%$featureValue%'
+            AND fvl.value = '$featureValue'
             {$accessRestriction}
-          ORDER BY pl.name ASC
+          ORDER BY pl.name ASC, p.id_product ASC
           $limitation;
         EOT;
     }
