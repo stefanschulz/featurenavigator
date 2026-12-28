@@ -48,7 +48,7 @@
             {if $featureValue === ''}
                 <p class="no-articles">{l s='No product filter given.' d='Modules.Featurenavigator.Front'}</p>
             {else}
-                <p class="no-articles">{l s='No articles found for %value%.' sprintf=['%value%' => $featureValue] d='Modules.Featurenavigator.Front'}</p>
+                <p class="no-articles">{l s='No articles found for %value%.' sprintf=['%value%' => $featureValue|htmlspecialchars] d='Modules.Featurenavigator.Front'}</p>
             {/if}
         {else}
             {include file="catalog/_partials/products.tpl" listing=$listing}

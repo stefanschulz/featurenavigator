@@ -21,7 +21,7 @@
     <h1 class="h1">{$heading}</h1>
     <div class="block-category-inner">
         <div id="category-description" class="text-muted">
-            <h2>{l s='Listing for %value%' sprintf=['%value%' => $featureValue] d='Modules.Featurenavigator.Front'}</h2>
+            <h2>{l s='Listing for %value%' sprintf=['%value%' => $featureValue|htmlspecialchars] d='Modules.Featurenavigator.Front'}</h2>
         </div>
     </div>
 </div>
