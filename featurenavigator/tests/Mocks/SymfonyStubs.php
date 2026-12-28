@@ -17,6 +17,12 @@ namespace Symfony\Component\HttpFoundation {
     }
 }
 
+namespace Symfony\Component\HttpKernel\Exception {
+    class AccessDeniedHttpException extends \RuntimeException
+    {
+    }
+}
+
 namespace Symfony\Contracts\Translation {
     interface TranslatorInterface
     {

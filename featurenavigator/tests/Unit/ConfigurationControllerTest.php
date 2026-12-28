@@ -4,6 +4,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 use PrestaShop\Module\FeatureNavigator\Controller\FeatureNavigatorConfigurationController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class ConfigurationControllerTest extends TestCase
 {
@@ -17,7 +18,7 @@ class ConfigurationControllerTest extends TestCase
         $response = $this->request(false, []);
 
         $this->assertStringContainsString('form.html.twig', $response->content);
-        $this->assertSame([], TestState::$calls);
+        $this->assertSame([['getPermission', 'featurenavigator', 'configure']], TestState::$calls);
     }
 
     public function testSuccessfulSaveRedirects(): void
@@ -34,6 +35,26 @@ class ConfigurationControllerTest extends TestCase
 
         $this->assertStringContainsString('form.html.twig', $response->content);
         $this->assertSame([[['Broken']]], TestState::callsTo('flashErrors'));
+    }
+
+    /**
+     * @dataProvider requestKinds
+     */
+    public function testWithoutTheConfigureRightNothingIsShownOrSaved(bool $submitted): void
+    {
+        TestState::$deniedPermissions = ['configure'];
+
+        try {
+            $this->request($submitted, []);
+            $this->fail('Access was not denied.');
+        } catch (AccessDeniedHttpException $e) {
+            $this->assertSame([], TestState::callsTo('addFlash'));
+        }
+    }
+
+    public static function requestKinds(): array
+    {
+        return ['showing the form' => [false], 'saving' => [true]];
     }
 
     private function request(bool $submitted, array $errors)

@@ -26,6 +26,7 @@ use PrestaShop\Module\FeatureNavigator\Entity\Definitions;
 use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -35,6 +36,11 @@ class FeatureNavigatorConfigurationController extends FrameworkBundleAdminContro
 {
     public function index(Request $request): Response
     {
+        if (!\Module::getInstanceByName(Definitions::MODULE_NAME)->getPermission('configure')) {
+            // carries the status itself, PrestaShop 8 answers 500 to the security exception
+            throw new AccessDeniedHttpException();
+        }
+
         $formDataHandler = $this->get('prestashop.module.featurenavigator.form.form_data_handler');
         $form = $formDataHandler->getForm();
         $form->handleRequest($request);

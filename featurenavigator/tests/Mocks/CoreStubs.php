@@ -24,6 +24,7 @@ class TestState
     public static bool $multiShop = false;
     public static bool $groupsActive = false;
     public static array $customerGroups = [];
+    public static array $deniedPermissions = [];
     public static ?object $context = null;
 
     public static function reset(): void
@@ -33,6 +34,7 @@ class TestState
         self::$context = null;
         self::$groupsActive = false;
         self::$customerGroups = [];
+        self::$deniedPermissions = [];
         self::$multiShop = false;
     }
 
@@ -165,7 +167,18 @@ class Module
 
     public static function getInstanceByName(string $name): object
     {
-        return (object) ['name' => $name];
+        return new class($name) {
+            public function __construct(public string $name)
+            {
+            }
+
+            public function getPermission(string $permission): bool
+            {
+                TestState::record('getPermission', $this->name, $permission);
+
+                return !in_array($permission, TestState::$deniedPermissions, true);
+            }
+        };
     }
 
     public function install(): bool
