@@ -8,27 +8,70 @@ use PrestaShop\Module\FeatureNavigator\Search\FeatureNavigatorProductSearchProvi
 
 class ProductsControllerTest extends TestCase
 {
+    /** Values listed in the current language (ID 1). */
+    private const LISTED = [
+        ['id_value' => '4', 'topic' => 'Cotton'],
+        ['id_value' => '7', 'topic' => '100-120'],
+        ['id_value' => '9', 'topic' => '0'],
+    ];
+
+    /** Texts per value of the configured feature, by language. */
+    private const TEXTS = [
+        4 => [1 => 'Cotton', 2 => 'Baumwolle'],
+        7 => [1 => '100-120'],
+        9 => [1 => '0'],
+        8 => [1 => 'Unlisted'],
+    ];
+
     protected function setUp(): void
     {
         TestState::reset();
+        $_GET = [];
         TestState::$config[HeadingOptions::CONFIG] = 'Materials';
         TestState::$config[SourceOptions::CONFIG] = '1';
+        TestState::$config['PS_REWRITING_SETTINGS'] = '1';
         TestState::$db = $this->createMock(Db::class);
-        TestState::$db->method('executeS')->willReturn([['topic' => 'Cotton']]);
+        TestState::$db->method('executeS')->willReturnCallback(function (string $sql) {
+            if (!preg_match('/fv\.id_feature_value = (\d+)/', $sql, $matches)) {
+                return self::LISTED;
+            }
+            $rows = [];
+            foreach (self::TEXTS[$matches[1]] ?? [] as $idLang => $value) {
+                $rows[] = ['id_lang' => $idLang, 'value' => $value];
+            }
+
+            return $rows;
+        });
     }
 
-    public function testKnownFeatureValueStartsTheProductSearch(): void
+    /**
+     * @dataProvider acceptedValues
+     */
+    public function testRequestedValueResolvesToIdAndCurrentText(string $requested, string $param, string $text): void
     {
-        TestState::$request['feature'] = 'Cotton';
-        $controller = new FeatureNavigatorProductsModuleFrontController();
-
+        $controller = $this->open($requested);
         $controller->initContent();
 
-        $this->assertSame('modulefront', $controller->controller_type);
-        $this->assertSame('Cotton', $controller->context->smarty->assigned['featureValue']);
-        $this->assertSame('Materials', $controller->getListingLabel());
         $this->assertSame([], TestState::callsTo('redirect'));
-        $this->assertCount(1, TestState::callsTo('doProductSearch'));
+        $this->assertSame($text, $controller->context->smarty->assigned['featureValue']);
+        // the language switcher gets the ID, the visitor the short address
+        $this->assertSame($param, $_GET['feature']);
+        $this->assertSame(
+            [["/shop/en/feature-navigator-list-products/$param"]],
+            TestState::callsTo('canonicalRedirection')
+        );
+    }
+
+    public static function acceptedValues(): array
+    {
+        return [
+            'ID with fitting name' => ['4-cotton', '4-cotton', 'Cotton'],
+            'ID with the name of another language' => ['4-baumwolle', '4-cotton', 'Cotton'],
+            'former address: listed text' => ['Cotton', '4-cotton', 'Cotton'],
+            'former address looking like ID and name' => ['100-120', '7-100-120', '100-120'],
+            'former address "0"' => ['0', '9-0', '0'],
+            'ID with outdated name' => ['4-falsch', '4-cotton', 'Cotton'],
+        ];
     }
 
     /**
@@ -36,28 +79,55 @@ class ProductsControllerTest extends TestCase
      */
     public function testUnknownFeatureValueRedirectsToTheList($value): void
     {
-        TestState::$request['feature'] = $value;
+        $this->open($value);
 
-        (new FeatureNavigatorProductsModuleFrontController())->initContent();
-
-        $this->assertSame([['feature-navigator-list']], TestState::callsTo('redirect'));
+        $this->assertSame([['/shop/en/feature-navigator-list']], TestState::callsTo('redirect'));
+        $this->assertSame([], TestState::callsTo('canonicalRedirection'));
     }
 
     public static function rejectedValues(): array
     {
-        return ['empty' => [''], 'not a string' => [['Cotton']], 'unknown' => ['Silk']];
+        return [
+            'empty' => [''],
+            'not a string' => [['Cotton']],
+            'unknown text' => ['Silk'],
+            'ID of another feature or unknown' => ['999-x'],
+            'value without a visible product' => ['8-unlisted'],
+            'listed text in another spelling' => ['cotton'],
+        ];
+    }
+
+    public function testAjaxRequestsAreNotRedirected(): void
+    {
+        $controller = new FeatureNavigatorProductsModuleFrontController();
+        $controller->ajax = true;
+        TestState::$request['feature'] = 'Cotton';
+
+        $controller->init();
+
+        $this->assertSame([], TestState::callsTo('canonicalRedirection'));
+    }
+
+    public function testKnownFeatureValueStartsTheProductSearch(): void
+    {
+        $controller = $this->open('4-cotton');
+        $controller->initContent();
+
+        $this->assertSame('modulefront', $controller->controller_type);
+        $this->assertSame('Materials', $controller->getListingLabel());
+        $this->assertCount(27, $controller->context->smarty->assigned['letterLinks']);
+        $this->assertCount(1, TestState::callsTo('doProductSearch'));
     }
 
     public function testDatabaseErrorDuringValidationRedirects(): void
     {
-        TestState::$db = $this->createMock(Db::class);
-        TestState::$db->method('executeS')->willThrowException(new PrestaShop\PrestaShop\Core\PrestaShopDatabaseException());
         class_exists('PrestaShopDatabaseException') || class_alias(PrestaShop\PrestaShop\Core\PrestaShopDatabaseException::class, 'PrestaShopDatabaseException');
-        TestState::$request['feature'] = 'Cotton';
+        TestState::$db = $this->createMock(Db::class);
+        TestState::$db->method('executeS')->willThrowException(new PrestaShopDatabaseException());
 
-        (new FeatureNavigatorProductsModuleFrontController())->initContent();
+        $this->open('Cotton');
 
-        $this->assertSame([['feature-navigator-list']], TestState::callsTo('redirect'));
+        $this->assertCount(1, TestState::callsTo('redirect'));
     }
 
     public function testMissingSourceConfigurationRedirectsInsteadOfFailing(): void
@@ -65,18 +135,17 @@ class ProductsControllerTest extends TestCase
         unset(TestState::$config[SourceOptions::CONFIG]);
         TestState::$db = $this->createMock(Db::class);
         TestState::$db->method('executeS')->willReturn([]);
-        TestState::$request['feature'] = 'Cotton';
 
-        (new FeatureNavigatorProductsModuleFrontController())->initContent();
+        $this->open('Cotton');
 
-        $this->assertSame([['feature-navigator-list']], TestState::callsTo('redirect'));
+        $this->assertCount(1, TestState::callsTo('redirect'));
     }
 
-    public function testSearchQueryEscapesTheRequestedValue(): void
+    public function testSearchQueryUsesTheResolvedAndEscapedText(): void
     {
-        TestState::$request['feature'] = "O'Neil";
-        $controller = new FeatureNavigatorProductsModuleFrontController();
-        $controller->initContent();
+        TestState::$db = $this->createMock(Db::class);
+        TestState::$db->method('executeS')->willReturn([['id_value' => '5', 'topic' => "O'Neil"]]);
+        $controller = $this->open("O'Neil");
 
         $query = $this->invoke($controller, 'getProductSearchQuery');
 
@@ -117,6 +186,15 @@ class ProductsControllerTest extends TestCase
 
         $this->assertSame([['title' => 'Materials', 'url' => '/featurenavigator/products']], $links);
         $this->assertCount(1, TestState::callsTo('registerStylesheet'));
+    }
+
+    private function open(mixed $requested): FeatureNavigatorProductsModuleFrontController
+    {
+        TestState::$request['feature'] = $requested;
+        $controller = new FeatureNavigatorProductsModuleFrontController();
+        $controller->init();
+
+        return $controller;
     }
 
     private function invoke(object $controller, string $method)

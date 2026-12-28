@@ -23,6 +23,7 @@ declare(strict_types=1);
 use PrestaShop\Module\FeatureNavigator\Entity\Definitions;
 use PrestaShop\Module\FeatureNavigator\Entity\DirectionOption;
 use PrestaShop\Module\FeatureNavigator\Entity\DirectionOptions;
+use PrestaShop\Module\FeatureNavigator\Entity\FrontLinks;
 use PrestaShop\Module\FeatureNavigator\Entity\HeadingOptions;
 use PrestaShop\Module\FeatureNavigator\Entity\SourceOptions;
 
@@ -53,7 +54,7 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
         $entries = $this->getEntriesFilteredBy($letter, $source, $direction);
         $this->context->smarty->assign(
             [
-                'baseUrl' => 'featurenavigator',
+                'letterLinks' => FrontLinks::letters(),
                 'heading' => $this->ensureHeading($heading),
                 'letter' => SourceOptions::adjustValue($letter),
                 'entries' => $entries,
@@ -89,10 +90,10 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
         }
         $entries = [];
         foreach ($result as $row) {
-            $topic = $row['topic'];
+            $topic = (string) $row['topic'];
             $entries[] = [
                 'topic' => $topic,
-                'param' => rawurlencode($topic),
+                'url' => FrontLinks::products((int) $row['id_value'], $topic),
             ];
         }
 

@@ -23,6 +23,7 @@
 declare(strict_types=1);
 
 use PrestaShop\Module\FeatureNavigator\Entity\Definitions;
+use PrestaShop\Module\FeatureNavigator\Entity\FrontLinks;
 use PrestaShop\Module\FeatureNavigator\Entity\HeadingOptions;
 use PrestaShop\Module\FeatureNavigator\Entity\SourceOptions;
 use PrestaShop\Module\FeatureNavigator\Search\FeatureNavigatorProductSearchProvider;
@@ -43,8 +44,10 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontController
 {
     public $module;
-    private string|false $feature;
+    private string $feature;
     private string|false $heading;
+    /** Text of the requested feature value in the current language. */
+    private string $featureValue = '';
 
     /**
      * @throws PrestaShopException
@@ -56,24 +59,39 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
         $this->controller_type = 'modulefront';
     }
 
+    /**
+     * Resolves the requested value early, so that redirects happen before anything is rendered.
+     */
+    public function init(): void
+    {
+        parent::init();
+
+        $this->feature = Configuration::get(SourceOptions::CONFIG) ?: SourceOptions::getDefault();
+        $resolved = $this->resolveFeatureValue(Tools::getValue('feature', ''));
+        if ($resolved === null) {
+            Tools::redirect(FrontLinks::listing());
+
+            return;
+        }
+        [$idValue, $this->featureValue] = $resolved;
+        // the language switcher builds its links from $_GET, the ID keeps the value there
+        $_GET['feature'] = FrontLinks::productsParam($idValue, $this->featureValue);
+        if (!$this->ajax) {
+            $this->canonicalRedirection(FrontLinks::products($idValue, $this->featureValue));
+        }
+    }
+
     public function initContent(): void
     {
         parent::initContent();
 
         $this->heading = Configuration::get(HeadingOptions::CONFIG, $this->context->language->id);
-        $this->feature = Configuration::get(SourceOptions::CONFIG) ?: SourceOptions::getDefault();
-        $featureValue = $this->validate(Tools::getValue('feature', ''));
-
-        if (!$featureValue) {
-            Tools::redirect('feature-navigator-list');
-        }
-
         $this->context->smarty->assign(
             [
-                'baseUrl' => 'featurenavigator',
+                'letterLinks' => FrontLinks::letters(),
                 'heading' => $this->ensureHeading($this->heading),
                 'feature' => $this->feature,
-                'featureValue' => $featureValue,
+                'featureValue' => $this->featureValue,
             ]
         );
         $template = '../../../modules/featurenavigator/views/templates/front/products.tpl';
@@ -119,8 +137,7 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
     {
         $query = new ProductSearchQuery();
         $query->setQueryType('feature-search');
-        $featureValue = Tools::getValue('feature', '');
-        $query->setSearchString($this->prepareFeatureValue($featureValue));
+        $query->setSearchString($this->prepareFeatureValue($this->featureValue));
         $query->setSearchTag($this->feature);
 
         return $query;
@@ -170,27 +187,55 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
         return $breadcrumb;
     }
 
-    private function validate(mixed $featureValue): false|string
+    /**
+     * Find the feature value meant by the last part of the address, in this order:
+     * "<id>-<short name>" with a fitting name, the exact text of a listed value (former
+     * addresses), "<id>-<outdated name>". The value must be listed in the current language.
+     *
+     * @return array{0: int, 1: string}|null ID and text of the value in the current language
+     */
+    private function resolveFeatureValue(mixed $requested): ?array
     {
-        if (empty($featureValue) || !is_string($featureValue)) {
-            return false;
+        if (!is_string($requested) || $requested === '') {
+            return null;
         }
+        $idLang = (int) $this->context->language->id;
+        $idValue = null;
+        $name = null;
+        $texts = [];
         $db = Db::getInstance(_PS_USE_SQL_SLAVE_);
-        $sql = SourceOptions::getAllSql($this->feature, $this->context->language->id, $this->context->shop->id);
-        if (empty($sql)) {
-            return false;
-        }
         try {
-            $result = $db->executeS($sql, true, false);
-            foreach ($result as $row) {
-                if ($row['topic'] == $featureValue) {
-                    return $featureValue;
+            $listed = $db->executeS(SourceOptions::getAllSql($this->feature, $idLang, $this->context->shop->id), true, false) ?: [];
+            if (preg_match('/^(\d+)-(.*)$/s', $requested, $matches)) {
+                $idValue = (int) $matches[1];
+                $name = $matches[2];
+                foreach ($db->executeS(SourceOptions::getValueTextsSql($idValue, $this->feature), true, false) ?: [] as $row) {
+                    $texts[(int) $row['id_lang']] = (string) $row['value'];
                 }
             }
         } catch (PrestaShopDatabaseException $e) {
-            // ignore
+            return null;
         }
 
-        return false;
+        if (!in_array($name, array_map([Tools::class, 'str2url'], $texts), true)) {
+            foreach ($listed as $row) {
+                if ($row['topic'] === $requested) {
+                    return [(int) $row['id_value'], $requested];
+                }
+            }
+        }
+
+        $text = $texts[$idLang] ?? null;
+        if ($text === null) {
+            return null;
+        }
+        foreach ($listed as $row) {
+            // equal values are listed once, under the lowest ID and possibly in another spelling
+            if ($row['topic'] === $text || (int) $row['id_value'] === $idValue) {
+                return [$idValue, $text];
+            }
+        }
+
+        return null;
     }
 }

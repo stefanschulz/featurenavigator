@@ -22,11 +22,13 @@ class TestState
     public static array $calls = [];
     public static ?Db $db = null;
     public static bool $multiShop = false;
+    public static ?object $context = null;
 
     public static function reset(): void
     {
         self::$config = self::$request = self::$services = self::$calls = [];
         self::$db = null;
+        self::$context = null;
         self::$multiShop = false;
     }
 
@@ -54,9 +56,14 @@ class TestState
             }
         };
         $link = new class {
-            public function getModuleLink(string $module, string $controller): string
+            public function getModuleLink(string $module, string $controller, array $params = []): string
             {
-                return "/$module/$controller";
+                return "/$module/$controller" . ($params ? '?' . http_build_query($params) : '');
+            }
+
+            public function getPageLink(string $route, $ssl = null, $idLang = null, array $request = []): string
+            {
+                return "/shop/en/$route" . ($request ? '/' . implode('/', $request) : '');
             }
         };
         $controller = new class {
@@ -73,6 +80,14 @@ class TestState
             'link' => $link,
             'controller' => $controller,
         ];
+    }
+}
+
+class Context
+{
+    public static function getContext(): object
+    {
+        return TestState::$context ??= TestState::context();
     }
 }
 
@@ -100,6 +115,15 @@ class Configuration
 
 class Tools
 {
+    /** Close enough to the shop's behaviour for the values used in the tests. */
+    public static function str2url(string $value): string
+    {
+        $value = strtr(mb_strtolower(trim($value)), ['ä' => 'a', 'ö' => 'o', 'ü' => 'u']);
+        $value = preg_replace('/[^a-z0-9\s\/\-]/', '', $value);
+
+        return preg_replace('/[\s\/\-]+/', '-', $value);
+    }
+
     public static function getValue(string $key, $default = false)
     {
         return TestState::$request[$key] ?? $default;
@@ -132,7 +156,7 @@ class Module
 
     public function __construct()
     {
-        $this->context = TestState::context();
+        $this->context = Context::getContext();
     }
 
     public static function getInstanceByName(string $name): object
@@ -184,14 +208,24 @@ class ModuleFrontController
 {
     public $module;
     public $context;
+    public $ajax = false;
 
     public function __construct()
     {
-        $this->context = TestState::context();
+        $this->context = Context::getContext();
+    }
+
+    public function init()
+    {
     }
 
     public function initContent(): void
     {
+    }
+
+    protected function canonicalRedirection(string $url = ''): void
+    {
+        TestState::record('canonicalRedirection', $url);
     }
 
     public function setMedia()

@@ -77,7 +77,7 @@ final class SourceOptions
         $sqlRestrictionOnLang = \Shop::addSqlRestrictionOnLang('pl');
 
         return <<<EOT
-        SELECT DISTINCT fvl.value as topic
+        SELECT MIN(fvl.id_feature_value) AS id_value, fvl.value AS topic
           FROM `{$dbPrefix}product_shop` product_shop
           LEFT JOIN `{$dbPrefix}product_lang` pl ON (product_shop.id_product = pl.id_product {$sqlRestrictionOnLang})
           LEFT JOIN `{$dbPrefix}feature_product` fp ON product_shop.id_product = fp.id_product
@@ -91,7 +91,23 @@ final class SourceOptions
             AND product_shop.indexed = 1
             AND fp.id_feature = '$feature'
             AND $query
+          GROUP BY fvl.value
           ORDER BY fvl.value $order;
+        EOT;
+    }
+
+    /** Texts of one value of the given feature in all languages. */
+    public static function getValueTextsSql(int $idValue, string $feature): string
+    {
+        $dbPrefix = _DB_PREFIX_;
+        $idFeature = intval($feature);
+
+        return <<<EOT
+        SELECT fvl.id_lang, fvl.value
+          FROM `{$dbPrefix}feature_value` fv
+          JOIN `{$dbPrefix}feature_value_lang` fvl ON fvl.id_feature_value = fv.id_feature_value
+          WHERE fv.id_feature_value = $idValue
+            AND fv.id_feature = $idFeature;
         EOT;
     }
 

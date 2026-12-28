@@ -22,10 +22,9 @@
 {block name="left_column"}
     <div id="left-column" class="col-xs-12 col-sm-4 col-md-3 feature-navigator">
         <div class="nav-bar card card-block">
-            {foreach range('A', 'Z') as $char}
-                <div><a href="/{$baseUrl}/list/{$char}" class="nav-link">{$char}</a></div>
+            {foreach $letterLinks as $label => $url}
+                <div><a href="{$url}" class="nav-link">{$label}</a></div>
             {/foreach}
-            <div><a href="/{$baseUrl}/list/_" class="nav-link">#</a></div>
         </div>
     </div>
 {/block}
@@ -46,7 +45,7 @@
 {block name='content'}
     <section id="main">
         {if empty($listing['products'])}
-            {if empty($featureValue)}
+            {if $featureValue === ''}
                 <p class="no-articles">{l s='No product filter given.' d='Modules.Featurenavigator.Front'}</p>
             {else}
                 <p class="no-articles">{l s='No articles found for %value%.' sprintf=['%value%' => $featureValue] d='Modules.Featurenavigator.Front'}</p>

@@ -19,6 +19,6 @@
  *}
 <ul>
     {foreach $entries as $entry}
-        <li><a href="/{$baseUrl}/products/{$entry.param}" class="feature-link">{$entry.topic}</a></li>
+        <li><a href="{$entry.url}" class="feature-link">{$entry.topic}</a></li>
     {/foreach}
 </ul>

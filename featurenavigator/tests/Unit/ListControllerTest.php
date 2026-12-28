@@ -11,12 +11,13 @@ class ListControllerTest extends TestCase
         TestState::reset();
     }
 
-    public function testAssignsEntriesWithEncodedParameters(): void
+    public function testAssignsEntriesWithAddresses(): void
     {
+        TestState::$config['PS_REWRITING_SETTINGS'] = '1';
         TestState::$config[HeadingOptions::CONFIG] = 'Materials';
         TestState::$request['letter'] = 'C';
         TestState::$db = $this->createMock(Db::class);
-        TestState::$db->method('executeS')->willReturn([['topic' => 'Cotton + silk']]);
+        TestState::$db->method('executeS')->willReturn([['id_value' => '4', 'topic' => 'Cotton + silk']]);
         $controller = new FeatureNavigatorListModuleFrontController();
 
         $controller->initContent();
@@ -25,7 +26,11 @@ class ListControllerTest extends TestCase
         $this->assertSame('Materials', $assigned['heading']);
         $this->assertSame('c', $assigned['letter']);
         $this->assertSame('Ascending', $assigned['direction']);
-        $this->assertSame([['topic' => 'Cotton + silk', 'param' => 'Cotton%20%2B%20silk']], $assigned['entries']);
+        $this->assertSame(
+            [['topic' => 'Cotton + silk', 'url' => '/shop/en/feature-navigator-list-products/4-cotton-silk']],
+            $assigned['entries']
+        );
+        $this->assertSame('/shop/en/feature-navigator-list-arg/B', $assigned['letterLinks']['B']);
         $this->assertSame([['module:featurenavigator/views/templates/front/list.tpl']], TestState::callsTo('setTemplate'));
     }
 
