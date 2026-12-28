@@ -19,6 +19,11 @@ class AccessRestrictionTest extends TestCase
         }
     }
 
+    public function testListOnlyCountsProductsOfTheCurrentShop(): void
+    {
+        $this->assertStringContainsString('AND product_shop.id_shop = 3', SourceOptions::getAllSql('1', 1, 3));
+    }
+
     public function testVisitorsOnlySeeProductsOfTheUnidentifiedGroup(): void
     {
         TestState::$groupsActive = true;

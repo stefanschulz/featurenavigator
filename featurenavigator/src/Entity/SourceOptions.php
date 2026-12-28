@@ -85,6 +85,7 @@ final class SourceOptions
           LEFT JOIN `{$dbPrefix}feature_lang` fl ON fp.id_feature = fl.id_feature
           LEFT JOIN `{$dbPrefix}feature_value_lang` fvl ON fp.id_feature_value = fvl.id_feature_value
           WHERE pl.id_shop = $shop
+            AND product_shop.id_shop = $shop
             AND fl.id_lang = $lang
             AND fvl.id_lang = $lang
             AND product_shop.active = 1
