@@ -20,6 +20,7 @@ Only employees allowed to configure the module can change its settings.
 - The documentation names the required PHP version, which products are shown and the new address form.
 
 ### Fixed
+- A theme can override the templates of the product page, as it already could for the list.
 - Added the missing directory guard files to several module folders.
 - Links keep the language, base directory and URL settings of the shop.
 - Values such as `N/A`, `What?` or `0` can be opened, and switching the language stays on the same value.

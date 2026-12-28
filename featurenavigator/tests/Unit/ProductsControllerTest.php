@@ -169,11 +169,12 @@ class ProductsControllerTest extends TestCase
         $this->assertTrue($data['products'][0]['prepared']);
     }
 
-    public function testModuleTemplatesResolveToTheModuleDirectory(): void
+    public function testModuleTemplatesUseTheModuleResourceOfSmarty(): void
     {
         $controller = new FeatureNavigatorProductsModuleFrontController();
 
-        $this->assertSame('/srv/shop/modules/featurenavigator/x.tpl', $controller->getTemplateFile('module:featurenavigator/x'));
+        $this->assertSame('module:featurenavigator/x.tpl', $controller->getTemplateFile('module:featurenavigator/x'));
+        $this->assertSame('module:featurenavigator/x.tpl', $controller->getTemplateFile('module:featurenavigator/x.tpl'));
         $this->assertSame('parent:catalog/listing', $controller->getTemplateFile('catalog/listing'));
     }
 

@@ -92,7 +92,7 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
                 'featureValue' => $this->featureValue,
             ]
         );
-        $template = '../../../modules/featurenavigator/views/templates/front/products.tpl';
+        $template = 'module:featurenavigator/views/templates/front/products.tpl';
         $this->doProductSearch($template);
     }
 
@@ -117,10 +117,14 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
         return $data;
     }
 
+    /**
+     * The listing controllers of the core cannot render module templates. Smarty's "module" resource
+     * can, and it prefers a copy of the template in the theme.
+     */
     public function getTemplateFile($template, $params = [], $locale = null)
     {
         if (str_starts_with($template, 'module:')) {
-            return str_replace('module:', _PS_MODULE_DIR_, $template) . '.tpl';
+            return str_ends_with($template, '.tpl') ? $template : $template . '.tpl';
         }
 
         return parent::getTemplateFile($template, $params, $locale);
