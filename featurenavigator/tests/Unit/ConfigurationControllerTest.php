@@ -19,6 +19,7 @@ class ConfigurationControllerTest extends TestCase
 
         $this->assertStringContainsString('form.html.twig', $response->content);
         $this->assertSame([['getPermission', 'featurenavigator', 'configure']], TestState::$calls);
+        $this->assertSame('Feature Navigator Configuration', TestState::$services['renderParameters']['layoutTitle']);
     }
 
     public function testSuccessfulSaveRedirects(): void

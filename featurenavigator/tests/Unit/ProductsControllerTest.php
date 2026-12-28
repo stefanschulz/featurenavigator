@@ -177,6 +177,13 @@ class ProductsControllerTest extends TestCase
         $this->assertSame('parent:catalog/listing', $controller->getTemplateFile('catalog/listing'));
     }
 
+    public function testPageTitleNamesHeadingAndValue(): void
+    {
+        $controller = $this->open('4-cotton');
+
+        $this->assertSame('Materials - Cotton', $controller->getTemplateVarPage()['meta']['title']);
+    }
+
     public function testBreadcrumbAndStylesheet(): void
     {
         $controller = new FeatureNavigatorProductsModuleFrontController();
@@ -184,7 +191,7 @@ class ProductsControllerTest extends TestCase
         $links = $controller->getBreadcrumbLinks()['links'];
         $controller->setMedia();
 
-        $this->assertSame([['title' => 'Materials', 'url' => '/featurenavigator/products']], $links);
+        $this->assertSame([['title' => 'Materials', 'url' => '/shop/en/feature-navigator-list']], $links);
         $this->assertCount(1, TestState::callsTo('registerStylesheet'));
     }
 

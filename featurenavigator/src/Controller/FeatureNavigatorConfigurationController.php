@@ -59,6 +59,7 @@ class FeatureNavigatorConfigurationController extends FrameworkBundleAdminContro
 
         return $this->render('@Modules/featurenavigator/views/templates/admin/form.html.twig', [
             'configurationForm' => $form->createView(),
+            'layoutTitle' => $this->trans('Feature Navigator Configuration', Definitions::TRANS_ADMIN),
         ]);
     }
 }

@@ -27,6 +27,7 @@ class FeatureNavigatorConfigurationFormTypeTest extends TestCase
 
         $this->assertSame(['heading', 'source', 'direction'], array_keys($fields));
         $this->assertSame(['Composition' => 1], $fields['source']['choices']);
+        $this->assertSame('Please choose', $fields['source']['placeholder']);
         $this->assertSame('Ascending', $fields['direction']['choice_label'](DirectionOptions::ascending()));
         [$pattern, $length] = $fields['heading']['options']['constraints'];
         $this->assertSame(0, preg_match($pattern->options['pattern'], '<b>'));

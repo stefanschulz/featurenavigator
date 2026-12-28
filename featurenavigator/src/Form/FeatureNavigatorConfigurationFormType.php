@@ -90,6 +90,8 @@ class FeatureNavigatorConfigurationFormType extends TranslatorAwareType
                 'label' => $this->trans(SourceOptions::FIELD_LABEL, Definitions::TRANS_ADMIN),
                 'multiple' => false,
                 'choices' => $featureChoices,
+                // shown until a feature is stored, otherwise the first one would look selected
+                'placeholder' => $this->trans('Please choose', Definitions::TRANS_ADMIN),
             ])
             ->add(DirectionOptions::FIELD, ChoiceType::class, [
                 'label' => $this->trans(DirectionOptions::FIELD_LABEL, Definitions::TRANS_ADMIN),

@@ -45,4 +45,19 @@ final class HeadingOptions
             ?: \Configuration::get(self::CONFIG, (int) \Configuration::get('PS_LANG_DEFAULT'))
             ?: $translator->trans('Product overview', [], 'Modules.Featurenavigator.Front'));
     }
+
+    /**
+     * Sets the browser title of a module page, unless the shop owner configured one for it.
+     *
+     * @param array $page the page variables of the front controller
+     */
+    public static function withPageTitle(array $page, int $idLang, string $title): array
+    {
+        $configured = \Meta::getMetaByPage($page['page_name'], $idLang);
+        if (empty($configured['title'])) {
+            $page['meta']['title'] = $title;
+        }
+
+        return $page;
+    }
 }

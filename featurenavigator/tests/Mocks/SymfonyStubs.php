@@ -111,6 +111,8 @@ namespace PrestaShopBundle\Controller\Admin {
 
         protected function render(string $template, array $parameters = []): Response
         {
+            \TestState::$services['renderParameters'] = $parameters;
+
             return new Response("render:$template");
         }
     }

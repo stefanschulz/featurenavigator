@@ -168,6 +168,15 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
         return pSQL($featureValue);
     }
 
+    public function getTemplateVarPage()
+    {
+        return HeadingOptions::withPageTitle(
+            parent::getTemplateVarPage(),
+            (int) $this->context->language->id,
+            $this->getHeading() . ' - ' . $this->featureValue
+        );
+    }
+
     private function getHeading(): string
     {
         return HeadingOptions::getHeading((int) $this->context->language->id, $this->getTranslator());
@@ -179,7 +188,7 @@ class FeatureNavigatorProductsModuleFrontController extends ProductListingFrontC
 
         $breadcrumb['links'][] = [
             'title' => $this->getHeading(),
-            'url' => $this->context->link->getModuleLink('featurenavigator', 'products'),
+            'url' => FrontLinks::listing(),
         ];
 
         return $breadcrumb;

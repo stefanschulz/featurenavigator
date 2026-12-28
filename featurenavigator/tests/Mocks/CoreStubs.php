@@ -242,6 +242,14 @@ class FrontController
     }
 }
 
+class Meta
+{
+    public static function getMetaByPage(string $page, int $idLang): array
+    {
+        return ['title' => TestState::$config["META_TITLE $page"] ?? ''];
+    }
+}
+
 class ModuleFrontController extends FrontController
 {
     public $module;
@@ -268,6 +276,11 @@ class ModuleFrontController extends FrontController
 
     public function setMedia()
     {
+    }
+
+    public function getTemplateVarPage()
+    {
+        return ['page_name' => 'module-featurenavigator', 'meta' => ['title' => 'Shop name']];
     }
 
     public function registerStylesheet(string $id, string $path, array $params = []): void

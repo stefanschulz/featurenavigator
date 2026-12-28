@@ -46,12 +46,8 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
     public function initContent(): void
     {
         parent::initContent();
-        $letter = Tools::getValue('letter', 'a');
-        // "letter[]=a" arrives as an array
-        if (!is_string($letter)) {
-            $letter = 'a';
-        }
-        $heading = HeadingOptions::getHeading((int) $this->context->language->id, $this->getTranslator());
+        $letter = $this->getLetter();
+        $heading = $this->getHeading();
         $source = Configuration::get(SourceOptions::CONFIG) ?: SourceOptions::getDefault();
         $direction = DirectionOptions::getOrDefault(Configuration::get(DirectionOptions::CONFIG));
         $entries = $this->getEntriesFilteredBy($letter, $source, $direction);
@@ -116,5 +112,27 @@ class FeatureNavigatorListModuleFrontController extends \ModuleFrontController
                 'version' => 'release-2024-07',
             ]
         );
+    }
+
+    public function getTemplateVarPage()
+    {
+        return HeadingOptions::withPageTitle(
+            parent::getTemplateVarPage(),
+            (int) $this->context->language->id,
+            $this->getHeading() . ' - ' . strtoupper(SourceOptions::adjustValue($this->getLetter()))
+        );
+    }
+
+    private function getLetter(): string
+    {
+        $letter = Tools::getValue('letter', 'a');
+
+        // "letter[]=a" arrives as an array
+        return is_string($letter) ? $letter : 'a';
+    }
+
+    private function getHeading(): string
+    {
+        return HeadingOptions::getHeading((int) $this->context->language->id, $this->getTranslator());
     }
 }

@@ -54,6 +54,25 @@ class ListControllerTest extends TestCase
         $this->assertSame('a', $controller->context->smarty->assigned['letter']);
     }
 
+    public function testPageTitleNamesHeadingAndLetter(): void
+    {
+        TestState::$config[HeadingOptions::CONFIG] = 'Materials';
+        TestState::$request['letter'] = '_';
+
+        $page = (new FeatureNavigatorListModuleFrontController())->getTemplateVarPage();
+
+        $this->assertSame('Materials - #', $page['meta']['title']);
+    }
+
+    public function testTitleConfiguredInTheShopIsKept(): void
+    {
+        TestState::$config['META_TITLE module-featurenavigator'] = 'Our materials';
+
+        $page = (new FeatureNavigatorListModuleFrontController())->getTemplateVarPage();
+
+        $this->assertSame('Shop name', $page['meta']['title']);
+    }
+
     public function testRegistersTheStylesheet(): void
     {
         $controller = new FeatureNavigatorListModuleFrontController();
